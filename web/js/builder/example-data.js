@@ -4,7 +4,7 @@
 import { formatarDataHoraLocal, formatarDataLocal } from "./datas.js";
 
 // 50 dígitos após o prefixo NFS, como a chave de acesso da NFS-e nacional.
-const CHAVE_ACESSO = "355030821612345678000195".padEnd(50, "0");
+const CHAVE_ACESSO = "0".repeat(50);
 
 export function criarDadosExemplo(agora = new Date()) {
   const dh = formatarDataHoraLocal(agora);
@@ -33,29 +33,29 @@ export function criarDadosExemplo(agora = new Date()) {
             regTrib: { opSimpNac: "3", regApTribSN: "1", regEspTrib: "0" },
           },
           toma: {
-            CNPJ: "98765432000198",
+            CNPJ: "99999999999999",
             xNome: "Tomador de Serviços Exemplo S.A.",
-            fone: "1133334444",
+            fone: "0000000000",
             email: "tomador@exemplo.test",
             end: {
               xLgr: "Avenida Exemplo",
               nro: "200",
               xCpl: "Conjunto 5",
               xBairro: "Bela Vista",
-              endNac: { cMun: "3550308", CEP: "01310100" },
+              endNac: { cMun: "3550308", CEP: "00000000" },
             },
           },
           interm: {
-            CNPJ: "22333444000105",
-            IM: "7654321",
+            CNPJ: "55555555555555",
+            IM: "0000000",
             xNome: "Intermediário Exemplo Ltda.",
-            fone: "1144445555",
+            fone: "1111111111",
             email: "intermediario@exemplo.test",
             end: {
               xLgr: "Rua do Intermediário",
               nro: "150",
               xBairro: "Centro",
-              endNac: { cMun: "3550308", CEP: "01001000" },
+              endNac: { cMun: "3550308", CEP: "00000000" },
             },
           },
           serv: {
@@ -64,7 +64,7 @@ export function criarDadosExemplo(agora = new Date()) {
               xDescServ: "Desenvolvimento de sistemas para teste de geração de DANFSe (dados fictícios).",
               cNBS: "115021000",
             },
-            obra: { cObra: "OBRA-001", inscImobFisc: "123456789" },
+            obra: { cObra: "OBRA-001", inscImobFisc: "000000000" },
             atvEvento: { idAtvEvt: "EVT-001" },
             infoCompl: {
               xInfComp: "Informação complementar de exemplo.",
@@ -96,17 +96,17 @@ export function criarDadosExemplo(agora = new Date()) {
           IBSCBS: {
             finNFSe: "0",
             cIndOp: "010101",
-            imovel: { inscImobFisc: "123456789" },
+            imovel: { inscImobFisc: "000000000" },
             dest: {
-              CNPJ: "11222333000181",
+              CNPJ: "77777777777777",
               xNome: "Destinatário Exemplo Ltda.",
-              fone: "1155556666",
+              fone: "2222222222",
               email: "destinatario@exemplo.test",
               end: {
                 xLgr: "Rua do Destinatário",
                 nro: "300",
                 xBairro: "Centro",
-                endNac: { cMun: "3550308", CEP: "01001000" },
+                endNac: { cMun: "3550308", CEP: "00000000" },
               },
             },
             valores: { trib: { gIBSCBS: { CST: "000", cClassTrib: "000001" } } },
@@ -114,10 +114,10 @@ export function criarDadosExemplo(agora = new Date()) {
         },
       },
       emit: {
-        CNPJ: "12345678000195",
-        IM: "1234567",
+        CNPJ: "00000000000000",
+        IM: "9999999",
         xNome: "Prestador de Serviços Exemplo Ltda.",
-        fone: "11987654321",
+        fone: "00000000000",
         email: "prestador@exemplo.test",
         enderNac: {
           xLgr: "Rua Exemplo",
@@ -125,7 +125,7 @@ export function criarDadosExemplo(agora = new Date()) {
           xCpl: "Sala 1",
           xBairro: "Centro",
           cMun: "3550308",
-          CEP: "01001000",
+          CEP: "00000000",
         },
       },
       valores: {

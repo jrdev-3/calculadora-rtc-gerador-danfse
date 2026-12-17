@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gerador de DANFSe em PDF a partir do XML da NFS-e nacional. Ferramenta de teste: importe um XML ou monte um XML de teste.">
+  <title>DANFSe — Gerador de PDF para testes</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/importer.css">
+  <link rel="stylesheet" href="/css/builder.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="brand" href="/" aria-label="DANFSe — página inicial">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>
+            <path d="M14 2v5h5"/>
+            <path d="M9 13h6M9 17h4"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">DANFSe</span>
+          <span class="brand__sub">Gerador de PDF</span>
+        </span>
+      </a>
+
+      <span class="env-badge" title="Ferramenta de teste, não é o ambiente oficial da NFS-e">
+        <span class="env-badge__dot" aria-hidden="true"></span>
+        Ambiente de teste
+      </span>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container main-content">
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow">NFS-e nacional · DANFSe v2.0</p>
+        <h1>Gere o DANFSe em PDF a partir do XML da NFS-e</h1>
+        <p class="hero__lead">
+          Importe o XML gerado por outro sistema — ou baixado do governo — ou monte um XML de
+          teste pelo formulário. O DANFSe é renderizado pela mesma engine usada na API, ideal
+          para conferir layout e conteúdo antes de validar fora do ambiente oficial.
+        </p>
+      </div>
+
+      <aside class="callout callout--info" aria-label="Aviso importante">
+        <svg class="callout__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v5M12 16.5v.01"/>
+        </svg>
+        <div>
+          <strong>Ambiente de teste</strong>
+          <p>Esta ferramenta apenas monta o PDF a partir do XML. Ela não emite, não valida oficialmente a NFS-e e não substitui o Ambiente Nacional.</p>
+        </div>
+      </aside>
+    </section>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Modos de uso">
+      <button type="button" class="mode-tab is-active" role="tab" id="tab-importar" aria-controls="panel-importar" aria-selected="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>
+        </svg>
+        Importar XML pronto
+      </button>
+      <button type="button" class="mode-tab" role="tab" id="tab-montar" aria-controls="panel-montar" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 20h16M6 16l8.5-8.5a2.12 2.12 0 0 1 3 3L9 19H6z"/>
+        </svg>
+        Montar XML de teste
+      </button>
+    </nav>
+
+    <div class="workspace" id="panel-importar" role="tabpanel" aria-labelledby="tab-importar">
+      <section class="card importer" aria-labelledby="importer-title">
+        <header class="card__header">
+          <span class="step-badge" aria-hidden="true">1</span>
+          <div>
+            <h2 id="importer-title">Selecione o XML da NFS-e</h2>
+            <p class="card__subtitle">O arquivo precisa conter a raiz <code>&lt;NFSe&gt;</code> e o atributo <code>Id</code> em <code>infNFSe</code>, como no XML nacional.</p>
+          </div>
+        </header>
+
+        <div
+          id="dropzone"
+          class="dropzone"
+          role="button"
+          tabindex="0"
+          aria-describedby="dropzone-hint dropzone-limits"
+          aria-label="Enviar arquivo XML. Arraste e solte ou pressione Enter para selecionar."
+        >
+          <input id="file-input" class="visually-hidden" type="file" accept=".xml,text/xml,application/xml" tabindex="-1">
+          <span class="dropzone__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4M7 9l5-5 5 5"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+          </span>
+          <p class="dropzone__title" id="dropzone-hint">
+            Arraste o XML aqui ou <span class="dropzone__link">selecione um arquivo</span>
+          </p>
+          <p class="dropzone__hint" id="dropzone-limits">Somente arquivos <code>.xml</code> · tamanho máximo de 5 MiB</p>
+        </div>
+
+        <div id="file-panel" class="file-panel" hidden>
+          <span class="file-panel__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>
+              <path d="M14 2v5h5"/>
+            </svg>
+          </span>
+          <div class="file-panel__info">
+            <p class="file-panel__name" id="file-name">—</p>
+            <p class="file-panel__meta" id="file-meta">—</p>
+          </div>
+          <span class="status-badge status-badge--ok" id="file-status">XML válido</span>
+          <button type="button" class="icon-btn" id="remove-file" aria-label="Remover arquivo selecionado" title="Remover arquivo">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+          </button>
+        </div>
+
+        <dl class="xml-facts" id="xml-facts" hidden>
+          <div>
+            <dt>Chave de acesso</dt>
+            <dd id="fact-id">—</dd>
+          </div>
+          <div>
+            <dt>Número da NFS-e</dt>
+            <dd id="fact-numero">—</dd>
+          </div>
+          <div>
+            <dt>Prestador</dt>
+            <dd id="fact-emitente">—</dd>
+          </div>
+        </dl>
+
+        <div id="feedback" class="feedback" role="alert" aria-live="polite" hidden></div>
+
+        <div class="options">
+          <fieldset class="option-group">
+            <legend>Situação da nota</legend>
+            <div class="segmented" role="radiogroup" aria-label="Situação da nota">
+              <label class="segmented__item">
+                <input type="radio" name="stc" value="0" checked>
+                <span>Válida</span>
+              </label>
+              <label class="segmented__item">
+                <input type="radio" name="stc" value="1">
+                <span>Substituída</span>
+              </label>
+              <label class="segmented__item">
+                <input type="radio" name="stc" value="2">
+                <span>Cancelada</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="option-toggle">
+            <div>
+              <label class="option-toggle__label" for="canhoto">Incluir canhoto</label>
+              <p class="option-toggle__hint">Exibe o bloco de identificação e assinatura no rodapé do DANFSe.</p>
+            </div>
+            <label class="switch" for="canhoto">
+              <input type="checkbox" id="canhoto" checked>
+              <span class="switch__track" aria-hidden="true"></span>
+              <span class="visually-hidden">Incluir canhoto</span>
+            </label>
+          </div>
+        </div>
+
+        <footer class="actions">
+          <button type="button" class="btn btn--primary" id="generate-btn" disabled>
+            <span class="btn__spinner" aria-hidden="true"></span>
+            <span class="btn__label">Gerar DANFSe em PDF</span>
+          </button>
+          <button type="button" class="btn btn--ghost" id="clear-btn" disabled>Limpar</button>
+        </footer>
+      </section>
+
+      <aside class="side-panel" aria-label="Orientações">
+        <section class="card side-card">
+          <h2 class="side-card__title">Como funciona</h2>
+          <ol class="steps-list">
+            <li>
+              <span class="steps-list__num">1</span>
+              <div><strong>Envie o XML</strong><p>Arraste o arquivo da NFS-e ou escolha pelo botão. O XML fica só no seu navegador até você gerar o PDF.</p></div>
+            </li>
+            <li>
+              <span class="steps-list__num">2</span>
+              <div><strong>Conferir os dados</strong><p>Mostramos a chave de acesso, número e prestador encontrados para você confirmar que é a nota certa.</p></div>
+            </li>
+            <li>
+              <span class="steps-list__num">3</span>
+              <div><strong>Baixar o DANFSe</strong><p>Escolha situação e canhoto, gere o PDF e revise o layout. Nada é armazenado pelo servidor.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="card side-card side-card--quiet">
+          <h2 class="side-card__title">Dica</h2>
+          <p class="side-card__text">Se o XML tiver sido baixado do portal da NFS-e, ele já vem completo. XMLs incompletos só geram um DANFSe com campos em branco ou traço.</p>
+          <p class="side-card__text">Este front conversa com o endpoint <code>/api/danfse</code> do mesmo servidor.</p>
+        </section>
+      </aside>
+    </div>
+
+    <div class="workspace" id="panel-montar" role="tabpanel" aria-labelledby="tab-montar" hidden>
+      <section class="card builder" aria-labelledby="builder-title">
+        <header class="card__header">
+          <span class="step-badge" aria-hidden="true">2</span>
+          <div>
+            <h2 id="builder-title">Monte um XML de teste</h2>
+            <p class="card__subtitle">Preencha os campos obrigatórios e, se quiser, abra os opcionais. O XML gerado segue o modelo nacional (<code>NFSe/infNFSe/DPS/infDPS</code>) e serve apenas para testar o DANFSe.</p>
+          </div>
+        </header>
+
+        <div class="builder-note" role="note">
+          <strong>Importante:</strong> os dados preenchidos aqui não são enviados à SEFAZ nem validados contra o schema oficial. Esta ferramenta só monta o XML e gera o PDF.
+        </div>
+
+        <form id="builder-form" novalidate autocomplete="off">
+          <div id="builder-fields">
+            <section class="form-section" aria-labelledby="sec-nota">
+              <div class="form-section__head">
+                <h3 class="form-section__title" id="sec-nota">Identificação da NFS-e</h3>
+                <p class="form-section__hint">Campos que aparecem no cabeçalho e na identificação do DANFSe.</p>
+              </div>
+              <div class="form-grid">
+                <div class="field field--span-2 field--required">
+                  <label class="field__label" for="b-id">Id da NFS-e (chave de acesso)</label>
+                  <input class="input" id="b-id" name="infNFSe.Id" type="text" required pattern="NFS[0-9]{50}" maxlength="53" placeholder="NFS + 50 dígitos" autocomplete="off" spellcheck="false" data-msg-required="Informe o Id da NFS-e." data-msg-pattern="Use NFS seguido de 50 dígitos.">
+                  <p class="field__hint">Formato do modelo nacional: <code>NFS</code> + 50 dígitos.</p>
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-nnfse">Número da NFS-e</label>
+                  <input class="input" id="b-nnfse" name="infNFSe.nNFSe" type="text" required pattern="[0-9]{1,15}" maxlength="15" inputmode="numeric" data-digits placeholder="Ex.: 1001" data-msg-required="Informe o número da NFS-e." data-msg-pattern="Use somente números.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-ambger">Ambiente gerador</label>
+                  <select class="input" id="b-ambger" name="infNFSe.ambGer" required data-msg-required="Selecione o ambiente gerador.">
+                    <option value="">Selecione…</option>
+                    <option value="1">1 - Produção</option>
+                    <option value="2" selected>2 - Homologação</option>
+                  </select>
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-cstat">Código de status (cStat)</label>
+                  <select class="input" id="b-cstat" name="infNFSe.cStat" required data-msg-required="Selecione o código de status.">
+                    <option value="">Selecione…</option>
+                    <option value="100" selected>100 - NFS-e regular</option>
+                    <option value="101">101 - Cancelada</option>
+                    <option value="102">102 - Substituída</option>
+                    <option value="103">103 - Decisão judicial/administrativa</option>
+                    <option value="104">104 - Contingência</option>
+                    <option value="105">105 - Ajuste</option>
+                  </select>
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-dhproc">Data/hora de processamento</label>
+                  <input class="input" id="b-dhproc" name="infNFSe.dhProc" type="text" required pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([+-][0-9]{2}:[0-9]{2}|Z)" data-default-now="datetime" placeholder="AAAA-MM-DDThh:mm:ss-03:00" spellcheck="false" data-msg-required="Informe a data/hora de processamento." data-msg-pattern="Use o formato AAAA-MM-DDThh:mm:ss-03:00.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-clocincid">Local de incidência (código IBGE)</label>
+                  <input class="input" id="b-clocincid" name="infNFSe.cLocIncid" type="text" required pattern="[0-9]{7}" maxlength="7" inputmode="numeric" data-digits placeholder="Ex.: 3550308" data-msg-required="Informe o código IBGE do local de incidência." data-msg-pattern="Use os 7 dígitos do código IBGE.">
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="sec-dps">
+              <div class="form-section__head">
+                <h3 class="form-section__title" id="sec-dps">DPS — declaração de prestação de serviço</h3>
+                <p class="form-section__hint">Identificação da DPS que originou a NFS-e.</p>
+              </div>
+              <div class="form-grid form-grid--3">
+                <div class="field field--required">
+                  <label class="field__label" for="b-ndps">Número da DPS</label>
+                  <input class="input" id="b-ndps" name="infNFSe.DPS.infDPS.nDPS" type="text" required pattern="[0-9]{1,15}" maxlength="15" inputmode="numeric" data-digits placeholder="Ex.: 1" data-msg-required="Informe o número da DPS." data-msg-pattern="Use somente números.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-serie">Série da DPS</label>
+                  <input class="input" id="b-serie" name="infNFSe.DPS.infDPS.serie" type="text" required pattern="[0-9]{1,5}" maxlength="5" inputmode="numeric" data-digits placeholder="Ex.: 1" data-msg-required="Informe a série da DPS." data-msg-pattern="Use somente números.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-tpemit">Tipo de emitente</label>
+                  <select class="input" id="b-tpemit" name="infNFSe.DPS.infDPS.tpEmit" required data-msg-required="Selecione o tipo de emitente.">
+                    <option value="">Selecione…</option>
+                    <option value="1" selected>1 - Prestador</option>
+                    <option value="2">2 - Tomador</option>
+                    <option value="3">3 - Intermediário</option>
+                  </select>
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-dhemi">Data/hora de emissão</label>
+                  <input class="input" id="b-dhemi" name="infNFSe.DPS.infDPS.dhEmi" type="text" required pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([+-][0-9]{2}:[0-9]{2}|Z)" data-default-now="datetime" placeholder="AAAA-MM-DDThh:mm:ss-03:00" spellcheck="false" data-msg-required="Informe a data/hora de emissão." data-msg-pattern="Use o formato AAAA-MM-DDThh:mm:ss-03:00.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-dcompet">Data de competência</label>
+                  <input class="input" id="b-dcompet" name="infNFSe.DPS.infDPS.dCompet" type="text" required pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" data-default-now="date" placeholder="AAAA-MM-DD" spellcheck="false" data-msg-required="Informe a data de competência." data-msg-pattern="Use o formato AAAA-MM-DD.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-tpamb">Tipo de ambiente</label>
+                  <select class="input" id="b-tpamb" name="infNFSe.DPS.infDPS.tpAmb" required data-msg-required="Selecione o tipo de ambiente.">
+                    <option value="">Selecione…</option>
+                    <option value="1">1 - Produção</option>
+                    <option value="2" selected>2 - Homologação</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+            <section class="form-section" aria-labelledby="sec-prestador">
+              <div class="form-section__head">
+                <h3 class="form-section__title" id="sec-prestador">Prestador (emitente)</h3>
+                <p class="form-section__hint">O nome e o endereço do município são preenchidos automaticamente pela API a partir do código IBGE.</p>
+              </div>
+              <div class="form-grid">
+                <div class="doc-group field--span-2" data-doc-group>
+                  <div class="field">
+                    <label class="field__label" for="b-emit-doc-tipo">Tipo de documento</label>
+                    <select class="input" id="b-emit-doc-tipo" data-doc-select>
+                      <option value="infNFSe.emit.CNPJ">CNPJ</option>
+                      <option value="infNFSe.emit.CPF">CPF</option>
+                    </select>
+                  </div>
+                  <div class="field field--grow field--required">
+                    <label class="field__label" for="b-emit-doc">Documento do prestador</label>
+                    <input class="input" id="b-emit-doc" data-doc-input data-digits name="infNFSe.emit.CNPJ" type="text" required pattern="[0-9]{14}" maxlength="14" inputmode="numeric" placeholder="14 dígitos" data-msg-required="Informe o documento do prestador." data-msg-pattern="Documento em formato inválido.">
+                  </div>
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-emit-im">Inscrição municipal (IM)</label>
+                  <input class="input" id="b-emit-im" name="infNFSe.emit.IM" type="text" required maxlength="30" placeholder="Ex.: 1234567" data-msg-required="Informe a inscrição municipal do prestador.">
+                </div>
+                <div class="field field--span-2 field--required">
+                  <label class="field__label" for="b-emit-nome">Razão social / nome do prestador</label>
+                  <input class="input" id="b-emit-nome" name="infNFSe.emit.xNome" type="text" required maxlength="150" placeholder="Ex.: Prestador de Serviços Exemplo Ltda." data-msg-required="Informe o nome do prestador.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-emit-cep">CEP</label>
+                  <input class="input" id="b-emit-cep" name="infNFSe.emit.enderNac.CEP" type="text" required pattern="[0-9]{8}" maxlength="8" inputmode="numeric" data-digits placeholder="8 dígitos" data-msg-required="Informe o CEP do prestador." data-msg-pattern="Use os 8 dígitos do CEP.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-emit-cmun">Código IBGE do município</label>
+                  <input class="input" id="b-emit-cmun" name="infNFSe.emit.enderNac.cMun" type="text" required pattern="[0-9]{7}" maxlength="7" inputmode="numeric" data-digits placeholder="Ex.: 3550308" data-msg-required="Informe o código IBGE do município do prestador." data-msg-pattern="Use os 7 dígitos do código IBGE.">
+                </div>
+                <div class="field field--span-2 field--required">
+                  <label class="field__label" for="b-emit-logradouro">Logradouro</label>
+                  <input class="input" id="b-emit-logradouro" name="infNFSe.emit.enderNac.xLgr" type="text" required maxlength="150" placeholder="Ex.: Rua Exemplo" data-msg-required="Informe o logradouro do prestador.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-emit-nro">Número</label>
+                  <input class="input" id="b-emit-nro" name="infNFSe.emit.enderNac.nro" type="text" required maxlength="10" placeholder="Ex.: 100" data-msg-required="Informe o número do endereço.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-emit-bairro">Bairro</label>
+                  <input class="input" id="b-emit-bairro" name="infNFSe.emit.enderNac.xBairro" type="text" required maxlength="80" placeholder="Ex.: Centro" data-msg-required="Informe o bairro do prestador.">
+                </div>
+                <div class="field field--span-2">
+                  <label class="field__label" for="b-emit-compl">Complemento (opcional)</label>
+                  <input class="input" id="b-emit-compl" name="infNFSe.emit.enderNac.xCpl" type="text" maxlength="60" placeholder="Sala, andar etc.">
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="sec-regime">
+              <div class="form-section__head">
+                <h3 class="form-section__title" id="sec-regime">Regime tributário do prestador</h3>
+                <p class="form-section__hint">Usado na seção de tributação do DANFSe.</p>
+              </div>
+              <div class="form-grid form-grid--3">
+                <div class="field field--required">
+                  <label class="field__label" for="b-opsimpnac">Opção pelo Simples Nacional</label>
+                  <select class="input" id="b-opsimpnac" name="infNFSe.DPS.infDPS.prest.regTrib.opSimpNac" required data-msg-required="Selecione a opção pelo Simples Nacional.">
+                    <option value="">Selecione…</option>
+                    <option value="1">1 - Não optante</option>
+                    <option value="2">2 - Optante - MEI</option>
+                    <option value="3" selected>3 - Optante - ME/EPP</option>
+                  </select>
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-regaptribsn">Regime de apuração no Simples Nacional</label>
+                  <select class="input" id="b-regaptribsn" name="infNFSe.DPS.infDPS.prest.regTrib.regApTribSN" required data-msg-required="Selecione o regime de apuração no Simples Nacional.">
+                    <option value="">Selecione…</option>
+                    <option value="1" selected>1 - Tributos federais e municipais pelo SN</option>
+                    <option value="2">2 - Federais pelo SN e ISSQN fora do SN</option>
+                  </select>
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-regesptrib">Regime especial de tributação</label>
+                  <select class="input" id="b-regesptrib" name="infNFSe.DPS.infDPS.prest.regTrib.regEspTrib" required data-msg-required="Selecione o regime especial de tributação.">
+                    <option value="">Selecione…</option>
+                    <option value="0" selected>0 - Nenhum</option>
+                    <option value="1">1 - Ato cooperado (cooperativa)</option>
+                    <option value="2">2 - Estimativa</option>
+                    <option value="3">3 - Microempresa municipal</option>
+                    <option value="4">4 - Notário ou registrador</option>
+                    <option value="5">5 - Profissional autônomo</option>
+                    <option value="6">6 - Sociedade de profissionais</option>
+                    <option value="9">9 - Outros</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="sec-servico">
+              <div class="form-section__head">
+                <h3 class="form-section__title" id="sec-servico">Serviço prestado</h3>
+                <p class="form-section__hint">Código de tributação nacional e descrição do serviço.</p>
+              </div>
+              <div class="form-grid">
+                <div class="field field--required">
+                  <label class="field__label" for="b-ctribnac">Código de tributação nacional</label>
+                  <input class="input" id="b-ctribnac" name="infNFSe.DPS.infDPS.serv.cServ.cTribNac" type="text" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" data-digits placeholder="Ex.: 010101" data-msg-required="Informe o código de tributação nacional." data-msg-pattern="Use os 6 dígitos do código de tributação nacional.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-clocprestacao">Local da prestação (código IBGE)</label>
+                  <input class="input" id="b-clocprestacao" name="infNFSe.DPS.infDPS.serv.locPrest.cLocPrestacao" type="text" required pattern="[0-9]{7}" maxlength="7" inputmode="numeric" data-digits placeholder="Ex.: 3550308" data-msg-required="Informe o código IBGE do local da prestação." data-msg-pattern="Use os 7 dígitos do código IBGE.">
+                </div>
+                <div class="field field--span-2 field--required">
+                  <label class="field__label" for="b-xdescserv">Descrição do serviço</label>
+                  <textarea class="input textarea" id="b-xdescserv" name="infNFSe.DPS.infDPS.serv.cServ.xDescServ" rows="3" required maxlength="1300" placeholder="Descreva o serviço prestado." data-msg-required="Descreva o serviço prestado."></textarea>
+                  <p class="field__hint">Até 1300 caracteres, como no modelo nacional.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="sec-valores">
+              <div class="form-section__head">
+                <h3 class="form-section__title" id="sec-valores">Valores e tributação do ISSQN</h3>
+                <p class="form-section__hint">Valores em reais, com duas casas decimais. Vírgula também é aceita.</p>
+              </div>
+              <div class="form-grid form-grid--3">
+                <div class="field field--required">
+                  <label class="field__label" for="b-vserv">Valor do serviço (DPS)</label>
+                  <input class="input" id="b-vserv" name="infNFSe.DPS.infDPS.valores.vServPrest.vServ" type="text" required data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 100.00" data-msg-required="Informe o valor do serviço." data-msg-pattern="Use um valor como 100.00 ou 100,00.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-vliq">Valor líquido da NFS-e</label>
+                  <input class="input" id="b-vliq" name="infNFSe.valores.vLiq" type="text" required data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 100.00" data-msg-required="Informe o valor líquido." data-msg-pattern="Use um valor como 100.00 ou 100,00.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-vbc">Base de cálculo do ISSQN</label>
+                  <input class="input" id="b-vbc" name="infNFSe.valores.vBC" type="text" required data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 100.00" data-msg-required="Informe a base de cálculo do ISSQN." data-msg-pattern="Use um valor como 100.00 ou 100,00.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-vissqn">Valor do ISSQN</label>
+                  <input class="input" id="b-vissqn" name="infNFSe.valores.vISSQN" type="text" required data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 5.00" data-msg-required="Informe o valor do ISSQN." data-msg-pattern="Use um valor como 5.00 ou 5,00.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-paliq">Alíquota aplicada (%)</label>
+                  <input class="input" id="b-paliq" name="infNFSe.valores.pAliqAplic" type="text" required data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 5.00" data-msg-required="Informe a alíquota aplicada." data-msg-pattern="Use uma alíquota como 5.00 ou 5,00.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-vtotalret">Total retido</label>
+                  <input class="input" id="b-vtotalret" name="infNFSe.valores.vTotalRet" type="text" required data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" value="0.00" placeholder="Ex.: 0.00" data-msg-required="Informe o total retido (use 0.00 se não houver)." data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-tribissqn">Tributação do ISSQN</label>
+                  <select class="input" id="b-tribissqn" name="infNFSe.DPS.infDPS.valores.trib.tribMun.tribISSQN" required data-msg-required="Selecione a tributação do ISSQN.">
+                    <option value="">Selecione…</option>
+                    <option value="1" selected>1 - Operação tributável</option>
+                    <option value="2">2 - Imunidade</option>
+                    <option value="3">3 - Exportação de serviço</option>
+                    <option value="4">4 - Não incidência</option>
+                  </select>
+                </div>
+                <div class="field field--required">
+                  <label class="field__label" for="b-tpretissqn">Retenção do ISSQN</label>
+                  <select class="input" id="b-tpretissqn" name="infNFSe.DPS.infDPS.valores.trib.tribMun.tpRetISSQN" required data-msg-required="Selecione a retenção do ISSQN.">
+                    <option value="">Selecione…</option>
+                    <option value="1" selected>1 - Não retido</option>
+                    <option value="2">2 - Retido pelo tomador</option>
+                    <option value="3">3 - Retido pelo intermediário</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <details class="optional-panel" id="builder-optional">
+              <summary class="optional-panel__summary">
+                <span class="optional-panel__title">Campos opcionais</span>
+                <span class="optional-panel__hint">Tomador, intermediário, IBS/CBS, retenções, informações complementares e mais.</span>
+              </summary>
+
+              <div class="optional-panel__body">
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-tomador-title">Tomador do serviço</h4>
+                      <p class="optional-group__hint">Destinatário da NFS-e, quando identificado.</p>
+                    </div>
+                    <label class="switch" for="tg-tomador">
+                      <input type="checkbox" id="tg-tomador" data-toggle-group="grp-tomador">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir tomador do serviço</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-tomador" data-grupo-opcional aria-labelledby="grp-tomador-title">
+                    <div class="form-grid">
+                      <div class="doc-group field--span-2" data-doc-group>
+                        <div class="field">
+                          <label class="field__label" for="b-toma-doc-tipo">Tipo de documento</label>
+                          <select class="input" id="b-toma-doc-tipo" data-doc-select>
+                            <option value="infNFSe.DPS.infDPS.toma.CNPJ">CNPJ</option>
+                            <option value="infNFSe.DPS.infDPS.toma.CPF">CPF</option>
+                          </select>
+                        </div>
+                        <div class="field field--grow field--required">
+                          <label class="field__label" for="b-toma-doc">Documento do tomador</label>
+                          <input class="input" id="b-toma-doc" data-doc-input data-digits name="infNFSe.DPS.infDPS.toma.CNPJ" type="text" required pattern="[0-9]{14}" maxlength="14" inputmode="numeric" placeholder="14 dígitos" data-msg-required="Informe o documento do tomador." data-msg-pattern="Documento em formato inválido.">
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-toma-im">Inscrição municipal</label>
+                        <input class="input" id="b-toma-im" name="infNFSe.DPS.infDPS.toma.IM" type="text" maxlength="30" placeholder="Opcional">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-toma-nome">Nome / razão social</label>
+                        <input class="input" id="b-toma-nome" name="infNFSe.DPS.infDPS.toma.xNome" type="text" maxlength="150" placeholder="Ex.: Tomador Exemplo Ltda.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-toma-fone">Telefone</label>
+                        <input class="input" id="b-toma-fone" name="infNFSe.DPS.infDPS.toma.fone" type="text" maxlength="11" inputmode="numeric" data-digits placeholder="DDD + número">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-toma-email">E-mail</label>
+                        <input class="input" id="b-toma-email" name="infNFSe.DPS.infDPS.toma.email" type="email" maxlength="80" placeholder="tomador@exemplo.test">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-toma-logradouro">Logradouro</label>
+                        <input class="input" id="b-toma-logradouro" name="infNFSe.DPS.infDPS.toma.end.xLgr" type="text" maxlength="150" placeholder="Ex.: Avenida Exemplo">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-toma-nro">Número</label>
+                        <input class="input" id="b-toma-nro" name="infNFSe.DPS.infDPS.toma.end.nro" type="text" maxlength="10" placeholder="Ex.: 200">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-toma-compl">Complemento</label>
+                        <input class="input" id="b-toma-compl" name="infNFSe.DPS.infDPS.toma.end.xCpl" type="text" maxlength="60" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-toma-bairro">Bairro</label>
+                        <input class="input" id="b-toma-bairro" name="infNFSe.DPS.infDPS.toma.end.xBairro" type="text" maxlength="80" placeholder="Ex.: Centro">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-toma-cmun">Código IBGE do município</label>
+                        <input class="input" id="b-toma-cmun" name="infNFSe.DPS.infDPS.toma.end.endNac.cMun" type="text" pattern="[0-9]{7}" maxlength="7" inputmode="numeric" data-digits placeholder="Ex.: 3550308" data-msg-pattern="Use os 7 dígitos do código IBGE.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-toma-cep">CEP</label>
+                        <input class="input" id="b-toma-cep" name="infNFSe.DPS.infDPS.toma.end.endNac.CEP" type="text" pattern="[0-9]{8}" maxlength="8" inputmode="numeric" data-digits placeholder="8 dígitos" data-msg-pattern="Use os 8 dígitos do CEP.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-interm-title">Intermediário do serviço</h4>
+                      <p class="optional-group__hint">Quem intermediou a negociação, se houver.</p>
+                    </div>
+                    <label class="switch" for="tg-interm">
+                      <input type="checkbox" id="tg-interm" data-toggle-group="grp-interm">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir intermediário do serviço</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-interm" data-grupo-opcional aria-labelledby="grp-interm-title">
+                    <div class="form-grid">
+                      <div class="doc-group field--span-2" data-doc-group>
+                        <div class="field">
+                          <label class="field__label" for="b-interm-doc-tipo">Tipo de documento</label>
+                          <select class="input" id="b-interm-doc-tipo" data-doc-select>
+                            <option value="infNFSe.DPS.infDPS.interm.CNPJ">CNPJ</option>
+                            <option value="infNFSe.DPS.infDPS.interm.CPF">CPF</option>
+                          </select>
+                        </div>
+                        <div class="field field--grow field--required">
+                          <label class="field__label" for="b-interm-doc">Documento do intermediário</label>
+                          <input class="input" id="b-interm-doc" data-doc-input data-digits name="infNFSe.DPS.infDPS.interm.CNPJ" type="text" required pattern="[0-9]{14}" maxlength="14" inputmode="numeric" placeholder="14 dígitos" data-msg-required="Informe o documento do intermediário." data-msg-pattern="Documento em formato inválido.">
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-interm-im">Inscrição municipal</label>
+                        <input class="input" id="b-interm-im" name="infNFSe.DPS.infDPS.interm.IM" type="text" maxlength="30" placeholder="Opcional">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-interm-nome">Nome / razão social</label>
+                        <input class="input" id="b-interm-nome" name="infNFSe.DPS.infDPS.interm.xNome" type="text" maxlength="150" placeholder="Ex.: Intermediário Exemplo Ltda.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-interm-fone">Telefone</label>
+                        <input class="input" id="b-interm-fone" name="infNFSe.DPS.infDPS.interm.fone" type="text" maxlength="11" inputmode="numeric" data-digits placeholder="DDD + número">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-interm-email">E-mail</label>
+                        <input class="input" id="b-interm-email" name="infNFSe.DPS.infDPS.interm.email" type="email" maxlength="80" placeholder="intermediario@exemplo.test">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-interm-logradouro">Logradouro</label>
+                        <input class="input" id="b-interm-logradouro" name="infNFSe.DPS.infDPS.interm.end.xLgr" type="text" maxlength="150" placeholder="Ex.: Rua do Intermediário">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-interm-nro">Número</label>
+                        <input class="input" id="b-interm-nro" name="infNFSe.DPS.infDPS.interm.end.nro" type="text" maxlength="10" placeholder="Ex.: 150">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-interm-compl">Complemento</label>
+                        <input class="input" id="b-interm-compl" name="infNFSe.DPS.infDPS.interm.end.xCpl" type="text" maxlength="60" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-interm-bairro">Bairro</label>
+                        <input class="input" id="b-interm-bairro" name="infNFSe.DPS.infDPS.interm.end.xBairro" type="text" maxlength="80" placeholder="Ex.: Centro">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-interm-cmun">Código IBGE do município</label>
+                        <input class="input" id="b-interm-cmun" name="infNFSe.DPS.infDPS.interm.end.endNac.cMun" type="text" pattern="[0-9]{7}" maxlength="7" inputmode="numeric" data-digits placeholder="Ex.: 3550308" data-msg-pattern="Use os 7 dígitos do código IBGE.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-interm-cep">CEP</label>
+                        <input class="input" id="b-interm-cep" name="infNFSe.DPS.infDPS.interm.end.endNac.CEP" type="text" pattern="[0-9]{8}" maxlength="8" inputmode="numeric" data-digits placeholder="8 dígitos" data-msg-pattern="Use os 8 dígitos do CEP.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-servico-title">Detalhes do serviço e informações complementares</h4>
+                      <p class="optional-group__hint">Código municipal, NBS, obra, evento e textos adicionais.</p>
+                    </div>
+                    <label class="switch" for="tg-servico">
+                      <input type="checkbox" id="tg-servico" data-toggle-group="grp-servico">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir detalhes do serviço</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-servico" data-grupo-opcional aria-labelledby="grp-servico-title">
+                    <div class="form-grid">
+                      <div class="field">
+                        <label class="field__label" for="b-ctribmun">Código de tributação municipal</label>
+                        <input class="input" id="b-ctribmun" name="infNFSe.DPS.infDPS.serv.cServ.cTribMun" type="text" maxlength="6" inputmode="numeric" data-digits placeholder="Ex.: 010101">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-cnbs">Código NBS</label>
+                        <input class="input" id="b-cnbs" name="infNFSe.DPS.infDPS.serv.cServ.cNBS" type="text" maxlength="9" inputmode="numeric" data-digits placeholder="Ex.: 115021000">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-cpaisprestacao">País da prestação</label>
+                        <input class="input" id="b-cpaisprestacao" name="infNFSe.DPS.infDPS.serv.locPrest.cPaisPrestacao" type="text" maxlength="4" placeholder="Ex.: BR">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-cobra">Código da obra</label>
+                        <input class="input" id="b-cobra" name="infNFSe.DPS.infDPS.serv.obra.cObra" type="text" maxlength="30" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-inscimob">Inscrição imobiliária fiscal</label>
+                        <input class="input" id="b-inscimob" name="infNFSe.DPS.infDPS.serv.obra.inscImobFisc" type="text" maxlength="30" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-idatvevt">Identificador do evento</label>
+                        <input class="input" id="b-idatvevt" name="infNFSe.DPS.infDPS.serv.atvEvento.idAtvEvt" type="text" maxlength="30" placeholder="Opcional">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-xinfcomp">Informações complementares</label>
+                        <textarea class="input textarea" id="b-xinfcomp" name="infNFSe.DPS.infDPS.serv.infoCompl.xInfComp" rows="2" maxlength="2000" placeholder="Texto livre exibido no DANFSe."></textarea>
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-iddoctec">Identificador do documento técnico</label>
+                        <input class="input" id="b-iddoctec" name="infNFSe.DPS.infDPS.serv.infoCompl.idDocTec" type="text" maxlength="30" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-docref">Documento de referência</label>
+                        <input class="input" id="b-docref" name="infNFSe.DPS.infDPS.serv.infoCompl.docRef" type="text" maxlength="60" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-xped">Pedido</label>
+                        <input class="input" id="b-xped" name="infNFSe.DPS.infDPS.serv.infoCompl.xPed" type="text" maxlength="60" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-xoutinf">Outras informações</label>
+                        <input class="input" id="b-xoutinf" name="infNFSe.DPS.infDPS.serv.infoCompl.xOutInf" type="text" maxlength="200" placeholder="Opcional">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-gitemped">Itens do pedido</label>
+                        <textarea class="input textarea" id="b-gitemped" name="infNFSe.DPS.infDPS.serv.infoCompl.gItemPed" rows="2" data-list placeholder="Um item por linha. Ex.: Item 1 — Desenvolvimento"></textarea>
+                        <p class="field__hint">Cada linha vira um <code>gItemPed/xItemPed</code> no XML.</p>
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-xtribnac">Descrição da tributação nacional</label>
+                        <input class="input" id="b-xtribnac" name="infNFSe.xTribNac" type="text" maxlength="200" placeholder="Opcional. Ex.: Serviços de desenvolvimento de sistemas.">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-xtribmun">Descrição da tributação municipal</label>
+                        <input class="input" id="b-xtribmun" name="infNFSe.xTribMun" type="text" maxlength="200" placeholder="Opcional">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-xlocprestacao">Descrição do local da prestação</label>
+                        <input class="input" id="b-xlocprestacao" name="infNFSe.xLocPrestacao" type="text" maxlength="150" placeholder="Opcional. A API preenche o município pelo código IBGE.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-tribmun-title">Detalhes da tributação municipal</h4>
+                      <p class="optional-group__hint">País de resultado, imunidade, suspensão e benefício municipal.</p>
+                    </div>
+                    <label class="switch" for="tg-tribmun">
+                      <input type="checkbox" id="tg-tribmun" data-toggle-group="grp-tribmun">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir detalhes da tributação municipal</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-tribmun" data-grupo-opcional aria-labelledby="grp-tribmun-title">
+                    <div class="form-grid form-grid--3">
+                      <div class="field">
+                        <label class="field__label" for="b-cpaisresult">País de resultado</label>
+                        <input class="input" id="b-cpaisresult" name="infNFSe.DPS.infDPS.valores.trib.tribMun.cPaisResult" type="text" maxlength="4" placeholder="Ex.: 1058">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-tpimunidade">Tipo de imunidade</label>
+                        <select class="input" id="b-tpimunidade" name="infNFSe.DPS.infDPS.valores.trib.tribMun.tpImunidade">
+                          <option value="">Não informar</option>
+                          <option value="0">0 - Não informada</option>
+                          <option value="1">1 - Patrimônio, renda ou serviços (CF/88, art. 150, VI, a)</option>
+                          <option value="2">2 - Templos de qualquer culto (CF/88, art. 150, VI, b)</option>
+                          <option value="3">3 - Partidos, sindicatos, educação e assistência social (CF/88, art. 150, VI, c)</option>
+                          <option value="4">4 - Livros, jornais, periódicos e papel (CF/88, art. 150, VI, d)</option>
+                          <option value="5">5 - Fonogramas e videofonogramas (CF/88, art. 150, VI, e)</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-tpsusp">Suspensão da exigibilidade</label>
+                        <select class="input" id="b-tpsusp" name="infNFSe.DPS.infDPS.valores.trib.tribMun.exigSusp.tpSusp">
+                          <option value="">Não informar</option>
+                          <option value="1">1 - Decisão judicial</option>
+                          <option value="2">2 - Processo administrativo</option>
+                        </select>
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-nprocesso">Número do processo</label>
+                        <input class="input" id="b-nprocesso" name="infNFSe.DPS.infDPS.valores.trib.tribMun.exigSusp.nProcesso" type="text" maxlength="30" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vredbcbm">Redução da base de cálculo do BM (%)</label>
+                        <input class="input" id="b-vredbcbm" name="infNFSe.DPS.infDPS.valores.trib.tribMun.BM.vRedBCBM" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um percentual como 10.00 ou 10,00.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-tribfed-title">Tributação federal</h4>
+                      <p class="optional-group__hint">Retenções federais e PIS/COFINS.</p>
+                    </div>
+                    <label class="switch" for="tg-tribfed">
+                      <input type="checkbox" id="tg-tribfed" data-toggle-group="grp-tribfed">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir tributação federal</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-tribfed" data-grupo-opcional aria-labelledby="grp-tribfed-title">
+                    <div class="form-grid form-grid--3">
+                      <div class="field">
+                        <label class="field__label" for="b-vretirrf">Retenção de IRRF</label>
+                        <input class="input" id="b-vretirrf" name="infNFSe.DPS.infDPS.valores.trib.tribFed.vRetIRRF" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vretcsll">Retenção de CSLL</label>
+                        <input class="input" id="b-vretcsll" name="infNFSe.DPS.infDPS.valores.trib.tribFed.vRetCSLL" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vretcp">Retenção de contribuição previdenciária</label>
+                        <input class="input" id="b-vretcp" name="infNFSe.DPS.infDPS.valores.trib.tribFed.vRetCP" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-tpretpis">Tipo de retenção PIS/COFINS/CSLL</label>
+                        <select class="input" id="b-tpretpis" name="infNFSe.DPS.infDPS.valores.trib.tribFed.piscofins.tpRetPisCofins">
+                          <option value="">Não informar</option>
+                          <option value="0">0 - PIS/COFINS/CSLL não retidos</option>
+                          <option value="1">1 - PIS/COFINS retidos</option>
+                          <option value="2">2 - PIS/COFINS não retidos</option>
+                          <option value="3">3 - PIS/COFINS/CSLL retidos</option>
+                          <option value="4">4 - PIS/COFINS retidos, CSLL não retido</option>
+                          <option value="5">5 - PIS retido, COFINS/CSLL não retido</option>
+                          <option value="6">6 - COFINS retido, PIS/CSLL não retido</option>
+                          <option value="7">7 - PIS não retido, COFINS/CSLL retidos</option>
+                          <option value="8">8 - PIS/COFINS não retidos, CSLL retido</option>
+                          <option value="9">9 - COFINS não retido, PIS/CSLL retidos</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vpis">Valor de PIS</label>
+                        <input class="input" id="b-vpis" name="infNFSe.DPS.infDPS.valores.trib.tribFed.piscofins.vPis" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vcofins">Valor de COFINS</label>
+                        <input class="input" id="b-vcofins" name="infNFSe.DPS.infDPS.valores.trib.tribFed.piscofins.vCofins" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-totais-title">Totais de tributos (Lei 12.741)</h4>
+                      <p class="optional-group__hint">Informe valores em reais ou percentuais. Se ambos ficarem vazios, o DANFSe mostra a linha de zeros.</p>
+                    </div>
+                    <label class="switch" for="tg-totais">
+                      <input type="checkbox" id="tg-totais" data-toggle-group="grp-totais">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir totais de tributos</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-totais" data-grupo-opcional aria-labelledby="grp-totais-title">
+                    <div class="form-grid form-grid--3">
+                      <div class="field">
+                        <label class="field__label" for="b-vtottribfed">Total federal (R$)</label>
+                        <input class="input" id="b-vtottribfed" name="infNFSe.DPS.infDPS.valores.trib.totTrib.vTotTrib.vTotTribFed" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 12.50" data-msg-pattern="Use um valor como 12.50 ou 12,50.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vtottribest">Total estadual (R$)</label>
+                        <input class="input" id="b-vtottribest" name="infNFSe.DPS.infDPS.valores.trib.totTrib.vTotTrib.vTotTribEst" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vtottribmun">Total municipal (R$)</label>
+                        <input class="input" id="b-vtottribmun" name="infNFSe.DPS.infDPS.valores.trib.totTrib.vTotTrib.vTotTribMun" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 5.00" data-msg-pattern="Use um valor como 5.00 ou 5,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-ptottribfed">Percentual federal (%)</label>
+                        <input class="input" id="b-ptottribfed" name="infNFSe.DPS.infDPS.valores.trib.totTrib.pTotTrib.pTotTribFed" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 12.50" data-msg-pattern="Use um percentual como 12.50 ou 12,50.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-ptottribest">Percentual estadual (%)</label>
+                        <input class="input" id="b-ptottribest" name="infNFSe.DPS.infDPS.valores.trib.totTrib.pTotTrib.pTotTribEst" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um percentual como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-ptottribmun">Percentual municipal (%)</label>
+                        <input class="input" id="b-ptottribmun" name="infNFSe.DPS.infDPS.valores.trib.totTrib.pTotTrib.pTotTribMun" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 5.00" data-msg-pattern="Use um percentual como 5.00 ou 5,00.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-descontos-title">Descontos, deduções e benefício municipal</h4>
+                      <p class="optional-group__hint">Valores da DPS e da NFS-e que alteram a base de cálculo.</p>
+                    </div>
+                    <label class="switch" for="tg-descontos">
+                      <input type="checkbox" id="tg-descontos" data-toggle-group="grp-descontos">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir descontos e deduções</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-descontos" data-grupo-opcional aria-labelledby="grp-descontos-title">
+                    <div class="form-grid form-grid--3">
+                      <div class="field">
+                        <label class="field__label" for="b-vdesccond">Desconto condicional</label>
+                        <input class="input" id="b-vdesccond" name="infNFSe.DPS.infDPS.valores.vDescCondIncond.vDescCond" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vdescincond">Desconto incondicional</label>
+                        <input class="input" id="b-vdescincond" name="infNFSe.DPS.infDPS.valores.vDescCondIncond.vDescIncond" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vdr">Deduções e reduções</label>
+                        <input class="input" id="b-vdr" name="infNFSe.DPS.infDPS.valores.vDedRed.vDR" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vcalcbm">Valor calculado do benefício municipal</label>
+                        <input class="input" id="b-vcalcbm" name="infNFSe.valores.vCalcBM" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-tpbm">Tipo de benefício municipal</label>
+                        <select class="input" id="b-tpbm" name="infNFSe.valores.tpBM">
+                          <option value="">Não informar</option>
+                          <option value="1">1 - Isenção</option>
+                          <option value="2">2 - Redução da base de cálculo em percentual</option>
+                          <option value="3">3 - Redução da base de cálculo em valor</option>
+                          <option value="4">4 - Alíquota diferenciada</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vcalcdr">Valor calculado de deduções e reduções</label>
+                        <input class="input" id="b-vcalcdr" name="infNFSe.valores.vCalcDR" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-ibscbs-title">IBS/CBS — Reforma Tributária</h4>
+                      <p class="optional-group__hint">Campos do IBS e da CBS na DPS e na NFS-e. Deixe desligado se o XML de teste não usar o grupo <code>IBSCBS</code>.</p>
+                    </div>
+                    <label class="switch" for="tg-ibscbs">
+                      <input type="checkbox" id="tg-ibscbs" data-toggle-group="grp-ibscbs">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir IBS/CBS</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-ibscbs" data-grupo-opcional aria-labelledby="grp-ibscbs-title">
+                    <h5 class="optional-group__subtitle">IBS/CBS na DPS</h5>
+                    <div class="form-grid form-grid--3">
+                      <div class="field">
+                        <label class="field__label" for="b-finnfse">Finalidade da NFS-e</label>
+                        <select class="input" id="b-finnfse" name="infNFSe.DPS.infDPS.IBSCBS.finNFSe">
+                          <option value="">Não informar</option>
+                          <option value="0">0 - NFS-e regular</option>
+                          <option value="1">1 - NFS-e de substituição</option>
+                          <option value="2">2 - NFS-e de ajuste</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-cindop">Código indicador da operação</label>
+                        <input class="input" id="b-cindop" name="infNFSe.DPS.infDPS.IBSCBS.cIndOp" type="text" maxlength="6" inputmode="numeric" data-digits placeholder="Ex.: 010101">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-ibscbs-inscimob">Inscrição imobiliária fiscal</label>
+                        <input class="input" id="b-ibscbs-inscimob" name="infNFSe.DPS.infDPS.IBSCBS.imovel.inscImobFisc" type="text" maxlength="30" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-cst">CST do IBS/CBS</label>
+                        <input class="input" id="b-cst" name="infNFSe.DPS.infDPS.IBSCBS.valores.trib.gIBSCBS.CST" type="text" maxlength="3" inputmode="numeric" data-digits placeholder="Ex.: 000">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-cclasstrib">Classificação tributária (cClassTrib)</label>
+                        <input class="input" id="b-cclasstrib" name="infNFSe.DPS.infDPS.IBSCBS.valores.trib.gIBSCBS.cClassTrib" type="text" maxlength="6" inputmode="numeric" data-digits placeholder="Ex.: 000001">
+                      </div>
+                    </div>
+
+                    <h5 class="optional-group__subtitle">Destinatário na DPS (IBS/CBS)</h5>
+                    <div class="form-grid form-grid--3">
+                      <div class="doc-group field--span-3" data-doc-group>
+                        <div class="field">
+                          <label class="field__label" for="b-dest-doc-tipo">Tipo de documento</label>
+                          <select class="input" id="b-dest-doc-tipo" data-doc-select>
+                            <option value="infNFSe.DPS.infDPS.IBSCBS.dest.CNPJ">CNPJ</option>
+                            <option value="infNFSe.DPS.infDPS.IBSCBS.dest.CPF">CPF</option>
+                          </select>
+                        </div>
+                        <div class="field field--grow field--required">
+                          <label class="field__label" for="b-dest-doc">Documento do destinatário</label>
+                          <input class="input" id="b-dest-doc" data-doc-input data-digits name="infNFSe.DPS.infDPS.IBSCBS.dest.CNPJ" type="text" required pattern="[0-9]{14}" maxlength="14" inputmode="numeric" placeholder="14 dígitos" data-msg-required="Informe o documento do destinatário." data-msg-pattern="Documento em formato inválido.">
+                        </div>
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-dest-nome">Nome / razão social do destinatário</label>
+                        <input class="input" id="b-dest-nome" name="infNFSe.DPS.infDPS.IBSCBS.dest.xNome" type="text" maxlength="150" placeholder="Ex.: Destinatário Exemplo Ltda.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-dest-fone">Telefone</label>
+                        <input class="input" id="b-dest-fone" name="infNFSe.DPS.infDPS.IBSCBS.dest.fone" type="text" maxlength="11" inputmode="numeric" data-digits placeholder="DDD + número">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-dest-email">E-mail</label>
+                        <input class="input" id="b-dest-email" name="infNFSe.DPS.infDPS.IBSCBS.dest.email" type="email" maxlength="80" placeholder="destinatario@exemplo.test">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-dest-logradouro">Logradouro</label>
+                        <input class="input" id="b-dest-logradouro" name="infNFSe.DPS.infDPS.IBSCBS.dest.end.xLgr" type="text" maxlength="150" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-dest-nro">Número</label>
+                        <input class="input" id="b-dest-nro" name="infNFSe.DPS.infDPS.IBSCBS.dest.end.nro" type="text" maxlength="10" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-dest-compl">Complemento</label>
+                        <input class="input" id="b-dest-compl" name="infNFSe.DPS.infDPS.IBSCBS.dest.end.xCpl" type="text" maxlength="60" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-dest-bairro">Bairro</label>
+                        <input class="input" id="b-dest-bairro" name="infNFSe.DPS.infDPS.IBSCBS.dest.end.xBairro" type="text" maxlength="80" placeholder="Opcional">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-dest-cmun">Código IBGE do município</label>
+                        <input class="input" id="b-dest-cmun" name="infNFSe.DPS.infDPS.IBSCBS.dest.end.endNac.cMun" type="text" pattern="[0-9]{7}" maxlength="7" inputmode="numeric" data-digits placeholder="Ex.: 3550308" data-msg-pattern="Use os 7 dígitos do código IBGE.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-dest-cep">CEP</label>
+                        <input class="input" id="b-dest-cep" name="infNFSe.DPS.infDPS.IBSCBS.dest.end.endNac.CEP" type="text" pattern="[0-9]{8}" maxlength="8" inputmode="numeric" data-digits placeholder="8 dígitos" data-msg-pattern="Use os 8 dígitos do CEP.">
+                      </div>
+                    </div>
+
+                    <h5 class="optional-group__subtitle">IBS/CBS na NFS-e</h5>
+                    <div class="form-grid form-grid--3">
+                      <div class="field">
+                        <label class="field__label" for="b-cLocalidadeIncid">Localidade de incidência (IBGE)</label>
+                        <input class="input" id="b-cLocalidadeIncid" name="infNFSe.IBSCBS.cLocalidadeIncid" type="text" pattern="[0-9]{7}" maxlength="7" inputmode="numeric" data-digits placeholder="Ex.: 3550308" data-msg-pattern="Use os 7 dígitos do código IBGE.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-ibscbs-vbc">Base de cálculo (IBS/CBS)</label>
+                        <input class="input" id="b-ibscbs-vbc" name="infNFSe.IBSCBS.valores.vBC" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 100.00" data-msg-pattern="Use um valor como 100.00 ou 100,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vcalcreepres">Valor de redução/reposição</label>
+                        <input class="input" id="b-vcalcreepres" name="infNFSe.IBSCBS.valores.vCalcReeRepRes" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-pibsuf">IBS UF — alíquota (%)</label>
+                        <input class="input" id="b-pibsuf" name="infNFSe.IBSCBS.valores.uf.pIBSUF" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.10" data-msg-pattern="Use um percentual como 0.10 ou 0,10.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-paliqefetuf">IBS UF — alíquota efetiva (%)</label>
+                        <input class="input" id="b-paliqefetuf" name="infNFSe.IBSCBS.valores.uf.pAliqEfetUF" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.10" data-msg-pattern="Use um percentual como 0.10 ou 0,10.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-predaliqUf">IBS UF — redução de alíquota (%)</label>
+                        <input class="input" id="b-predaliqUf" name="infNFSe.IBSCBS.valores.uf.pRedAliqUF" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um percentual como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-pibsmun">IBS Município — alíquota (%)</label>
+                        <input class="input" id="b-pibsmun" name="infNFSe.IBSCBS.valores.mun.pIBSMun" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um percentual como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-paliqefetmun">IBS Município — alíquota efetiva (%)</label>
+                        <input class="input" id="b-paliqefetmun" name="infNFSe.IBSCBS.valores.mun.pAliqEfetMun" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um percentual como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-predaliqMun">IBS Município — redução de alíquota (%)</label>
+                        <input class="input" id="b-predaliqMun" name="infNFSe.IBSCBS.valores.mun.pRedAliqMun" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um percentual como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-pcbs">CBS — alíquota (%)</label>
+                        <input class="input" id="b-pcbs" name="infNFSe.IBSCBS.valores.fed.pCBS" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.90" data-msg-pattern="Use um percentual como 0.90 ou 0,90.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-paliqefetcbs">CBS — alíquota efetiva (%)</label>
+                        <input class="input" id="b-paliqefetcbs" name="infNFSe.IBSCBS.valores.fed.pAliqEfetCBS" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.90" data-msg-pattern="Use um percentual como 0.90 ou 0,90.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-predaliqCbs">CBS — redução de alíquota (%)</label>
+                        <input class="input" id="b-predaliqCbs" name="infNFSe.IBSCBS.valores.fed.pRedAliqCBS" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um percentual como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vibstot">Total do IBS</label>
+                        <input class="input" id="b-vibstot" name="infNFSe.IBSCBS.totCIBS.gIBS.vIBSTot" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.10" data-msg-pattern="Use um valor como 0.10 ou 0,10.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vibsmun">Total do IBS municipal</label>
+                        <input class="input" id="b-vibsmun" name="infNFSe.IBSCBS.totCIBS.gIBS.gIBSMunTot.vIBSMun" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.00" data-msg-pattern="Use um valor como 0.00 ou 0,00.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vibsuf">Total do IBS estadual</label>
+                        <input class="input" id="b-vibsuf" name="infNFSe.IBSCBS.totCIBS.gIBS.gIBSUFTot.vIBSUF" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.10" data-msg-pattern="Use um valor como 0.10 ou 0,10.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vcbs">Total da CBS</label>
+                        <input class="input" id="b-vcbs" name="infNFSe.IBSCBS.totCIBS.gCBS.vCBS" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 0.90" data-msg-pattern="Use um valor como 0.90 ou 0,90.">
+                      </div>
+                      <div class="field">
+                        <label class="field__label" for="b-vtotnf">Total da NFS-e com IBS/CBS</label>
+                        <input class="input" id="b-vtotnf" name="infNFSe.IBSCBS.totCIBS.vTotNF" type="text" data-decimal pattern="[0-9]+([,.][0-9]{1,2})?" inputmode="decimal" placeholder="Ex.: 100.00" data-msg-pattern="Use um valor como 100.00 ou 100,00.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-subst-title">Substituição de NFS-e</h4>
+                      <p class="optional-group__hint">Chave da NFS-e substituída, quando aplicável.</p>
+                    </div>
+                    <label class="switch" for="tg-subst">
+                      <input type="checkbox" id="tg-subst" data-toggle-group="grp-subst">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir substituição</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-subst" data-grupo-opcional aria-labelledby="grp-subst-title">
+                    <div class="form-grid">
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-chsubstda">Chave da NFS-e substituída</label>
+                        <input class="input" id="b-chsubstda" name="infNFSe.DPS.infDPS.subst.chSubstda" type="text" pattern="[0-9]{50}" maxlength="50" inputmode="numeric" data-digits placeholder="50 dígitos" data-msg-pattern="Use os 50 dígitos da chave de acesso.">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div class="optional-group">
+                  <div class="optional-group__head">
+                    <div>
+                      <h4 class="optional-group__title" id="grp-contato-title">Contato do prestador</h4>
+                      <p class="optional-group__hint">Telefone e e-mail exibidos no bloco do prestador.</p>
+                    </div>
+                    <label class="switch" for="tg-contato">
+                      <input type="checkbox" id="tg-contato" data-toggle-group="grp-contato">
+                      <span class="switch__track" aria-hidden="true"></span>
+                      <span class="visually-hidden">Incluir contato do prestador</span>
+                    </label>
+                  </div>
+                  <fieldset class="optional-group__fields" id="grp-contato" data-grupo-opcional aria-labelledby="grp-contato-title">
+                    <div class="form-grid">
+                      <div class="field">
+                        <label class="field__label" for="b-emit-fone">Telefone</label>
+                        <input class="input" id="b-emit-fone" name="infNFSe.emit.fone" type="text" maxlength="11" inputmode="numeric" data-digits placeholder="DDD + número">
+                      </div>
+                      <div class="field field--span-2">
+                        <label class="field__label" for="b-emit-email">E-mail</label>
+                        <input class="input" id="b-emit-email" name="infNFSe.emit.email" type="email" maxlength="80" placeholder="prestador@exemplo.test">
+                      </div>
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div id="builder-feedback" class="feedback" role="alert" aria-live="polite" hidden></div>
+
+          <div class="builder-options">
+            <fieldset class="option-group">
+              <legend>Situação da nota no DANFSe</legend>
+              <div class="segmented" role="radiogroup" aria-label="Situação da nota no DANFSe">
+                <label class="segmented__item">
+                  <input type="radio" name="stc-builder" value="0" checked>
+                  <span>Válida</span>
+                </label>
+                <label class="segmented__item">
+                  <input type="radio" name="stc-builder" value="1">
+                  <span>Substituída</span>
+                </label>
+                <label class="segmented__item">
+                  <input type="radio" name="stc-builder" value="2">
+                  <span>Cancelada</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="option-toggle">
+              <div>
+                <label class="option-toggle__label" for="builder-canhoto">Incluir canhoto</label>
+                <p class="option-toggle__hint">Exibe o bloco de identificação e assinatura no rodapé do DANFSe.</p>
+              </div>
+              <label class="switch" for="builder-canhoto">
+                <input type="checkbox" id="builder-canhoto" checked>
+                <span class="switch__track" aria-hidden="true"></span>
+                <span class="visually-hidden">Incluir canhoto</span>
+              </label>
+            </div>
+          </div>
+
+          <footer class="actions">
+            <button type="button" class="btn btn--primary" id="builder-pdf-btn">
+              <span class="btn__spinner" aria-hidden="true"></span>
+              <span class="btn__label">Gerar DANFSe em PDF</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="builder-xml-btn">Baixar XML</button>
+            <button type="button" class="btn btn--ghost" id="builder-example-btn">Preencher exemplo</button>
+            <button type="button" class="btn btn--ghost" id="builder-clear-btn">Limpar</button>
+          </footer>
+        </form>
+
+        <section id="builder-preview-wrap" class="xml-preview" aria-labelledby="builder-preview-title" hidden>
+          <div class="xml-preview__header">
+            <h3 id="builder-preview-title">Prévia do XML gerado</h3>
+            <button type="button" class="btn btn--ghost btn--small" id="builder-copy-btn">Copiar XML</button>
+          </div>
+          <pre class="xml-preview__code" id="builder-preview" tabindex="0" aria-label="Conteúdo do XML gerado"></pre>
+        </section>
+      </section>
+
+      <aside class="side-panel" aria-label="Orientações sobre o XML de teste">
+        <section class="card side-card">
+          <h2 class="side-card__title">Como funciona</h2>
+          <ol class="steps-list">
+            <li>
+              <span class="steps-list__num">1</span>
+              <div><strong>Preencha os obrigatórios</strong><p>Os campos marcados com <span class="req-mark">*</span> são necessários para montar o XML nacional.</p></div>
+            </li>
+            <li>
+              <span class="steps-list__num">2</span>
+              <div><strong>Abra os opcionais se precisar</strong><p>Tomador, intermediário, IBS/CBS, retenções e informações complementares ficam recolhidos por padrão.</p></div>
+            </li>
+            <li>
+              <span class="steps-list__num">3</span>
+              <div><strong>Baixe o XML ou gere o PDF</strong><p>O XML fica disponível para download e também pode ser enviado direto à API para gerar o DANFSe.</p></div>
+            </li>
+          </ol>
+        </section>
+
+        <section class="card side-card side-card--quiet">
+          <h2 class="side-card__title">Dica</h2>
+          <p class="side-card__text">Use <strong>Preencher exemplo</strong> para carregar dados fictícios completos e depois ajuste o que precisar.</p>
+          <p class="side-card__text">O botão <strong>Preencher exemplo</strong> liga automaticamente os grupos opcionais que recebem dados.</p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <p>DANFSe · Ferramenta de teste de geração de PDF — não é o sistema oficial da NFS-e.</p>
+      <p><a href="/api/swagger-ui/index.html">Documentação da API (Swagger)</a></p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

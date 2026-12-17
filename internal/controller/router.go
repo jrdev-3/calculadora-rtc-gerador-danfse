@@ -6,6 +6,7 @@ import (
 
 	_ "danfse-service/api/swagger"
 	"danfse-service/internal/service"
+	"danfse-service/web"
 	"github.com/labstack/echo/v5"
 	echo_middleware "github.com/labstack/echo/v5/middleware"
 	echo_swagger "github.com/swaggo/echo-swagger/v2"
@@ -101,6 +102,15 @@ func (r *Router) Inicializar() http.Handler {
 	e.GET("/api/swagger-ui", handlerRedirectSwagger())
 	e.GET("/api/swagger-ui/", handlerRedirectSwagger())
 	e.GET("/api/swagger-ui/*", swaggerHandler)
+
+	// Front-end estático embutido via go:embed. A página inicial fica em
+	// web/pages/index.html e cada diretório de assets é servido pelo seu
+	// prefixo — evitando um wildcard na raiz que transformaria rotas
+	// desconhecidas (ex.: POST /api/...) em 405 em vez de 404.
+	e.FileFS("/", "pages/index.html", web.FS())
+	e.StaticFS("/css/", web.Sub("css"))
+	e.StaticFS("/js/", web.Sub("js"))
+	e.StaticFS("/pages/", web.Sub("pages"))
 
 	return e
 }

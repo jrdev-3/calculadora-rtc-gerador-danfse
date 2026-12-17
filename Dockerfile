@@ -20,11 +20,12 @@ RUN apk update && apk add --no-cache \
     tzdata
 
 ENV TZ=America/Sao_Paulo
+ENV SERVER_PORT=80
 
 WORKDIR /app
 
 COPY --from=builder /app/danfse-service .
 
-EXPOSE 8080
+EXPOSE 80
 
 ENTRYPOINT ["./danfse-service"]
